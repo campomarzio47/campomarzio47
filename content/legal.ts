@@ -103,7 +103,7 @@ export const legal: LegalConfig = {
     phone: property.host.phone,
   },
   codes: {
-    cin: "",
+    cin: "IT024057B4J856PDD2",
     cir: "",
   },
   stay: {
