@@ -388,8 +388,22 @@ testo semplice (niente HTML) per coerenza con lo stile esistente.
 Non era Gmail per caso ed è stato cambiato di proposito: le email portano
 dati personali fino agli estremi di un documento d'identità, e chi li
 trasporta dev'essere un responsabile del trattamento con accordo art. 28
-GDPR — che un account Gmail gratuito non ha. Non tornare a
-`service: "gmail"`.
+GDPR — che un account Gmail gratuito non ha. Per i siti nuovi resta
+l'SMTP generico (Brevo, Mailjet...).
+
+**Eccezione di Campo Marzio 47** (4 dicembre 2026): se `SMTP_HOST` manca
+del tutto, `lib/mailer.ts` ripiega su `GMAIL_USER`/`GMAIL_APP_PASSWORD`
+(smtp.gmail.com, porta 465), le uniche variabili di posta sul progetto
+Vercel. Le `SMTP_*` non sono mai state impostate (servono un account
+presso un fornitore SMTP e una password che può inserire solo l'host) e
+il sito non inviava nulla da ottobre: rimettere in funzione il check-in
+veniva prima. Il problema GDPR resta aperto (`LEGALE.md` §4): quando le
+`SMTP_*` arrivano su Vercel il ripiego si spegne da solo, e le due
+`GMAIL_*` vanno cancellate. Un sito nuovo non ha le variabili Gmail: non
+proporgliele come alternativa. In locale `.env.local` ha le `GMAIL_*`
+vere, quindi un check-in di prova in dev parte davvero verso
+`HOST_EMAIL`: per le prove si usa `scripts/smtp-sink.mjs`, che imposta
+`SMTP_HOST` e quindi vince sul ripiego.
 
 Due conseguenze nel corpo delle email, da non "semplificare":
 - l'email di check-in **non ripete i dati personali** già presenti negli
@@ -414,9 +428,9 @@ per `.env.local.example`) — mai committare segreti reali.
 Punti da ricordare:
 - Un copia-incolla nella dashboard Vercel può includere uno spazio o un
   a-capo finale invisibile, che rompe le richieste costruite con quel
-  valore. Per questo `lib/mailer.ts` fa `.trim()` su host, porta, utenza
-  e mittente: vale la pena tenerlo a mente per qualunque altro env var
-  futuro usato per costruire richieste di rete.
+  valore. Per questo `lib/mailer.ts` fa `.trim()` su host, porta, utenza,
+  password e mittente: vale la pena tenerlo a mente per qualunque altro
+  env var futuro usato per costruire richieste di rete.
 - `HOST_EMAIL` non è un dettaglio operativo: è la casella che riceve i
   documenti d'identità degli ospiti. Vedi `LEGALE.md` §5.1.
 - **Se il codice cambia il nome di una variabile, aggiornala sulla
@@ -426,7 +440,8 @@ Punti da ricordare:
   online solo il 18 ottobre, perché Vercel pubblica l'ultimo commit di
   ogni push, e senza le variabili nuove: da allora fino a dicembre
   nessuna email è partita, né check-in né contatti né richieste di
-  prenotazione.
+  prenotazione. Rimesso in funzione il 4 dicembre col ripiego sulle
+  `GMAIL_*` descritto in "Email".
 - **Il piano Hobby di Vercel vieta l'uso commerciale** e la loro
   definizione include «pubblicizzare un prodotto o servizio a pagamento»:
   togliere Stripe ha ridotto il rischio, non l'ha eliminato. Punto aperto

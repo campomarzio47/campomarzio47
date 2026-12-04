@@ -95,9 +95,15 @@ Rispetto a prima:
 
 **Nuova, facoltativa** — `CHECKIN_ZIP_PASSWORD`.
 
-> Il tuo `.env.local` attuale ha ancora le vecchie `GMAIL_*`: finché non lo
-> aggiorni, **il sito non invia più nessuna email**. Va fatto sia in locale
-> sia nelle Environment Variables su Vercel.
+> Su Vercel ci sono ancora solo le vecchie `GMAIL_*`. Dal 18 ottobre al 4
+> dicembre 2026 il sito, che cercava le `SMTP_*`, non ha inviato nessuna
+> email; ora, finché `SMTP_HOST` manca, le invia di nuovo dal tuo account
+> Gmail. Funziona, ma è la situazione del punto 5.1 estesa all'invio:
+> Google trasporta i documenti dei tuoi ospiti senza un accordo art. 28.
+> Per chiuderla: crea un account Brevo (gratuito), imposta su Vercel le
+> cinque `SMTP_*` (vedi `.env.local.example`), rifai il deploy, fai un
+> check-in di prova e solo allora cancella `GMAIL_USER` e
+> `GMAIL_APP_PASSWORD`.
 
 ---
 

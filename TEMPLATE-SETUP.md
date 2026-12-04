@@ -222,7 +222,9 @@ L'invio usa **SMTP generico**, non Gmail: le email portano dati personali
 degli ospiti fino agli estremi del documento, e serve un fornitore con
 accordo art. 28 GDPR, che un Gmail gratuito non ha. Brevo e Mailjet lo
 includono anche nel piano gratuito. Stesso discorso per `HOST_EMAIL`, la
-casella che *riceve*: vedi `LEGALE.md` §5.1.
+casella che *riceve*: vedi `LEGALE.md` §5.1. Il codice accetta ancora
+`GMAIL_USER`/`GMAIL_APP_PASSWORD`, ma solo come ripiego per Campo Marzio
+47 (vedi `lib/mailer.ts`): per un sito nuovo non vanno impostate.
 
 ## 6. Check-in / Ross1000
 
