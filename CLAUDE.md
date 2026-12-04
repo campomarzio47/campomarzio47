@@ -145,7 +145,7 @@ non tornare a icone decorative, card tutte uguali o effetti da modello.
   pannelli dal basso, passi del check-in che scorrono nella direzione di
   marcia. Le finestre hanno anche un'animazione d'uscita
   (`lib/hooks/usePresence.ts`).
-  **Due trappole già pagate**:
+  **Tre trappole già pagate**:
   - Il sipario (`clip-path` chiuso) sta su un elemento **interno**
     (`.reveal-mask-inner`): Chrome considera "non visibile" per
     l'IntersectionObserver un elemento con `clip-path` completamente
@@ -158,8 +158,15 @@ non tornare a icone decorative, card tutte uguali o effetti da modello.
     l'intestazione quando si nasconde) diventa il contenitore di
     riferimento per `position: fixed`. Per questo menu, galleria, barra
     delle date e pannello si montano con `createPortal` su
-    `document.body`, e `.page-enter` finisce con `transform: none`.
-    Pattern da riusare per qualunque futuro overlay.
+    `document.body`. Pattern da riusare per qualunque futuro overlay.
+  - **`animation-fill-mode: both` lascia un `transform` per sempre**:
+    l'ultimo fotogramma resta applicato e Chrome lo calcola come matrice
+    identità, anche se dice `transform: none`. Il transform residuo
+    intrappola gli z-index: l'elenco dei comuni del check-in (z-30)
+    restava sotto il campo successivo, che ne copriva una parte. Le
+    animazioni d'ingresso che finiscono nello stato normale dell'elemento
+    (`.page-enter`, `.animate-fade-up`, passi del check-in) usano quindi
+    `backwards`.
 
 ### Accessibilità
 
@@ -250,7 +257,13 @@ persone davvero. Cose da non rompere:
   fattura. Motivo
   del viaggio e mezzo di trasporto si chiedono una volta e si applicano a
   tutti gli ospiti. Gli errori mostrati all'ospite sono quelli del
-  dizionario, mai il testo del server (che è in italiano). Genera e invia
+  dizionario, mai il testo del server (che è in italiano), e vengono
+  portati in vista: stanno in fondo al passo, e prima la pagina tornava
+  in cima a ogni cambio di stato, così l'errore d'invio restava fuori
+  dallo schermo e l'ospite vedeva solo che non succedeva niente. In cima
+  si torna solo al cambio di passo e a invio riuscito. I `maxLength` dei
+  campi coincidono coi limiti del server (cognome 50 e nome 30, dal
+  tracciato Alloggiati). Genera e invia
   via email all'host **tre** allegati, che coprono due adempimenti
   distinti su due portali diversi:
   - `lib/ross1000.ts` — XML di movimentazione turistica (statistica) per
@@ -406,6 +419,14 @@ Punti da ricordare:
   futuro usato per costruire richieste di rete.
 - `HOST_EMAIL` non è un dettaglio operativo: è la casella che riceve i
   documenti d'identità degli ospiti. Vedi `LEGALE.md` §5.1.
+- **Se il codice cambia il nome di una variabile, aggiornala sulla
+  piattaforma prima del push e fai un check-in di prova dopo il
+  deploy.** Il sito non si accorge da solo di non riuscire a inviare. Il
+  passaggio da `GMAIL_*` a `SMTP_*` (commit di settembre 2026) è andato
+  online solo il 18 ottobre, perché Vercel pubblica l'ultimo commit di
+  ogni push, e senza le variabili nuove: da allora fino a dicembre
+  nessuna email è partita, né check-in né contatti né richieste di
+  prenotazione.
 - **Il piano Hobby di Vercel vieta l'uso commerciale** e la loro
   definizione include «pubblicizzare un prodotto o servizio a pagamento»:
   togliere Stripe ha ridotto il rischio, non l'ha eliminato. Punto aperto

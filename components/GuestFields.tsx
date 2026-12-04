@@ -52,6 +52,11 @@ export default function GuestFields({
   const italian = guest.cittadinanza?.code === ITALIA_CODE;
   const id = (name: string) => `${idPrefix}-${name}`;
 
+  // I maxLength dei campi di testo sono gli stessi limiti del server
+  // (app/api/checkin/route.ts), che per cognome e nome vengono dal
+  // tracciato Alloggiati Web (50 e 30 caratteri). Senza, un nome più lungo
+  // faceva rifiutare tutto il check-in con un errore generico, che non
+  // diceva quale campo correggere.
   return (
     <div className="flex flex-col gap-10">
       <Group title={t.groups.identity}>
@@ -60,6 +65,7 @@ export default function GuestFields({
           <input
             id={id("cognome")}
             required
+            maxLength={50}
             autoComplete={primary ? "family-name" : "off"}
             autoCapitalize="words"
             value={guest.cognome}
@@ -72,6 +78,7 @@ export default function GuestFields({
           <input
             id={id("nome")}
             required
+            maxLength={30}
             autoComplete={primary ? "given-name" : "off"}
             autoCapitalize="words"
             value={guest.nome}
@@ -173,6 +180,7 @@ export default function GuestFields({
               {t.residenceAbroadPlace}
               <input
                 id={id("localita-estera")}
+                maxLength={80}
                 autoComplete={primary ? "address-level2" : "off"}
                 placeholder={t.residenceAbroadPlacePlaceholder}
                 value={guest.localitaResidenzaEstera}
@@ -193,6 +201,7 @@ export default function GuestFields({
                 <input
                   id={id("indirizzo")}
                   required
+                  maxLength={120}
                   autoComplete="address-line1"
                   placeholder={t.residenceAddressPlaceholder}
                   value={primary.indirizzoResidenza}

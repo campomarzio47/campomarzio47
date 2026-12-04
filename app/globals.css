@@ -601,9 +601,10 @@ select {
    decelerazione lunga (--ease-out), le foto si scoprono come una tenda
    (--ease-curtain). Tutto rispetta prefers-reduced-motion in fondo. */
 
-/* Ingresso di ogni pagina (app/template.tsx). Lo stato finale è
-   `transform: none` e non `translateY(0)`: un transform residuo farebbe
-   da contenitore per gli elementi `fixed` dentro la pagina. */
+/* Ingresso di ogni pagina (app/template.tsx). A fine animazione non deve
+   restare alcun transform: farebbe da contenitore per gli elementi
+   `fixed` dentro la pagina. Non basta scrivere `transform: none`
+   nell'ultimo fotogramma, serve `backwards` (vedi `.animate-fade-up`). */
 @keyframes page-in {
   from {
     opacity: 0;
@@ -616,7 +617,7 @@ select {
 }
 
 .page-enter {
-  animation: page-in 0.7s var(--ease-out) both;
+  animation: page-in 0.7s var(--ease-out) backwards;
 }
 
 /* Comparsa allo scorrimento (components/Reveal.tsx). */
@@ -826,8 +827,15 @@ select {
   animation: fade-in 0.35s var(--ease-out) both;
 }
 
+/* `backwards` e non `both`, qui, nei passi del check-in e in `.page-enter`:
+   con `both` l'ultimo fotogramma resta applicato per sempre, e Chrome lo
+   calcola come matrice identità anche se dice `transform: none`. Un
+   transform residuo crea un contesto di sovrapposizione: l'elenco dei
+   comuni (z-30) restava sotto il campo successivo, che ne copriva una
+   parte. Con `backwards` l'elemento torna al suo stile normale a fine
+   animazione, identico a vedersi. */
 .animate-fade-up {
-  animation: fade-up 0.8s var(--ease-out) both;
+  animation: fade-up 0.8s var(--ease-out) backwards;
   animation-delay: var(--delay, 0ms);
 }
 
@@ -843,13 +851,14 @@ select {
   animation: curtain-down 0.7s var(--ease-curtain) both;
 }
 
-/* Passi del check-in: avanti entra da destra, indietro da sinistra. */
+/* Passi del check-in: avanti entra da destra, indietro da sinistra.
+   `backwards` per la ragione scritta sopra `.animate-fade-up`. */
 .animate-step-forward {
-  animation: step-forward 0.55s var(--ease-out) both;
+  animation: step-forward 0.55s var(--ease-out) backwards;
 }
 
 .animate-step-back {
-  animation: step-back 0.55s var(--ease-out) both;
+  animation: step-back 0.55s var(--ease-out) backwards;
 }
 
 .animate-curtain-out {

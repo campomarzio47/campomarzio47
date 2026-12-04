@@ -108,8 +108,12 @@ export default function CheckInForm() {
   const [direction, setDirection] = useState<1 | -1>(1);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  // Conta gli errori mostrati, anche quando il testo è uguale al
+  // precedente: serve a riportare in vista il messaggio ogni volta.
+  const [errorsShown, setErrorsShown] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const firstRender = useRef(true);
 
   const maxGuests = property.facts.maxGuests;
@@ -127,8 +131,13 @@ export default function CheckInForm() {
     return t.steps[key.kind];
   }
 
-  // Cambio passo: si torna in cima al modulo e il focus va sul titolo del
-  // nuovo passo, così chi usa uno screen reader sente dove si trova.
+  // Cambio passo, o check-in inviato: si torna in cima al modulo e il focus
+  // va sul titolo del nuovo passo, così chi usa uno screen reader sente
+  // dove si trova. Non a ogni cambio di stato: quando l'invio falliva la
+  // pagina tornava in cima, il messaggio d'errore (in fondo, accanto al
+  // bottone) restava fuori dallo schermo e l'ospite vedeva solo che non
+  // succedeva niente.
+  const sent = status === "sent";
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -140,7 +149,19 @@ export default function CheckInForm() {
       if (window.scrollY > y) window.scrollTo({ top: y, behavior: "smooth" });
     }
     headingRef.current?.focus({ preventScroll: true });
-  }, [step, status]);
+  }, [step, sent]);
+
+  // L'errore compare in fondo al passo, sopra i bottoni: su un telefono
+  // può cadere sotto il bordo dello schermo, quindi lo si porta in vista.
+  // Il role="alert" lo fa già leggere agli screen reader.
+  useEffect(() => {
+    if (errorsShown) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [errorsShown]);
+
+  function showError(message: string) {
+    setError(message);
+    setErrorsShown((n) => n + 1);
+  }
 
   function setGuestCount(count: number) {
     setGuests((prev) =>
@@ -178,7 +199,7 @@ export default function CheckInForm() {
     e.preventDefault();
     const problem = validateCurrent();
     if (problem) {
-      setError(problem);
+      showError(problem);
       return;
     }
     if (current.kind !== "review") {
@@ -200,13 +221,13 @@ export default function CheckInForm() {
         setStatus("error");
         // Il messaggio del server è in italiano e pensato per i log: qui
         // va una frase nella lingua dell'ospite.
-        setError(res.status === 400 ? t.errorInvalid : t.errorGeneric);
+        showError(res.status === 400 ? t.errorInvalid : t.errorGeneric);
         return;
       }
       setStatus("sent");
     } catch {
       setStatus("error");
-      setError(t.errorGeneric);
+      showError(t.errorGeneric);
     }
   }
 
@@ -228,8 +249,12 @@ export default function CheckInForm() {
   const place = (p: PlaceRef) => (p ? placeDisplayName(p, locale) : "");
 
   if (status === "sent") {
+    // topRef anche qui: la conferma è molto più corta del riepilogo, e chi
+    // aveva scorso fino al bottone ne vedrebbe solo il fondo.
     return (
-      <Confirmation title={t.sentTitle} body={t.sentBody} back={t.sentBack} />
+      <div ref={topRef}>
+        <Confirmation title={t.sentTitle} body={t.sentBody} back={t.sentBack} />
+      </div>
     );
   }
 
@@ -493,7 +518,11 @@ export default function CheckInForm() {
             {body}
 
             {error && (
-              <p role="alert" className="mt-8 rounded-xl bg-bordeaux/8 px-4 py-3 text-sm font-medium text-bordeaux">
+              <p
+                ref={errorRef}
+                role="alert"
+                className="mt-8 rounded-xl bg-bordeaux/8 px-4 py-3 text-sm font-medium text-bordeaux"
+              >
                 {error}
               </p>
             )}
